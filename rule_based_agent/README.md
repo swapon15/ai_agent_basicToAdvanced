@@ -8,7 +8,7 @@ This simple program defines a rule-based agent that receives a user prompt and d
 - **Result**: 1200
 - **Agent response**: The result of multiplying 25 by 48 is 1200.  
 
-### Agent loop: 
+### Workflow of the rule-based agent: 
 - User Prompt -> Rule based decision -> Tool selection -> Tool Execution -> Result -> Agent Response
 
 ### Limitations:
