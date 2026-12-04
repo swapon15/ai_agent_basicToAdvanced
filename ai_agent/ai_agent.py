@@ -1,34 +1,15 @@
 
 # 1. Define tools
 import re
+from Tools import tool_registry
 
-def calculator(a, b):
-    # this is simulated calculator for multiplication
-    return a * b
-
-def get_weather(city):
-    # this is a simulated weather tool for now
-    weather = {
-        "nyc": "Sunny, 42F",
-        "boston": "Windy, 30F",
-        "orlando": "Sunny, 60F",
-        "austin": "Sunny, 65F"
-    }
-    return weather.get(city.lower(), "City not found.")
-
-# Register tools 
-available_tools = {
-    'calculator': calculator,
-    'get_weather': get_weather
-}
 
 # Tool execution (note tool register is separate from tool execution)
 def execute_tool(tool_name, params):
-    tool_function = available_tools.get(tool_name)
-    if tool_function is None:
-        return "No suitable tool"
-    return tool_function(**params)
-    
+    tool = tool_registry.get(tool_name)
+    if tool is None:
+        return "No tool found"
+    return tool.execute(params)
 
 # 2. Define the agent
 
@@ -42,7 +23,7 @@ def agent(user_prompt):
         numbers = [int(txt) for txt in re.findall("-?\d+", user_prompt)]
         if len(numbers) == 2:
             a, b = map(int, numbers)
-            result = execute_tool('calculator', {'a':a, 'b':b})
+            result = execute_tool('calculator', {"a": 19, "b": 10})
         else:
             print("Please enter two numbers")
             return
