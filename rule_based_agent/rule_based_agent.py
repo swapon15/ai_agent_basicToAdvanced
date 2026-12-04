@@ -1,5 +1,7 @@
 
 # 1. Define tools
+import re
+from types import SimpleNamespace
 
 def calculator(a, b):
     # this is simulated calculator for multiplication
@@ -14,20 +16,19 @@ def get_weather(city):
         "orlando": "Sunny, 60F",
         "austin": "Sunny, 65F"
     }
-
     return weather.get(city.lower(), "City not found.")
 
-# Register tools
+# Register tools - registry pattern
 available_tools = {
     'calculator': calculator,
     'get_weather': get_weather
 }
 
-# Tool execution (note tool register is separate from tool execution - registry pattern)
+# Tool execution (note tool register is separate from tool execution)
 def execute_tool(tool_name, params):
     tool_function = available_tools.get(tool_name)
     if tool_function is None:
-        return "Unknown tool"
+        return "No suitable tool"
     return tool_function(**params)
     
 
@@ -36,17 +37,23 @@ def execute_tool(tool_name, params):
 def agent(user_prompt):
 
     print("Prompt:", user_prompt)
+    prompt = user_prompt.lower()
 
     # Decide which tool to use
-    if "multiply" in user_prompt.lower():
-        # Parameter is hardcoded for now
-        # TODO - Extract hard coded parameter using Python regex or string function - no LLM yet
-        result = execute_tool('calculator', {'a':25, 'b': 48})
+    if "multiply" in prompt:
+        numbers = [int(txt) for txt in re.findall("-?\d+", user_prompt)]
+        if len(numbers) == 2:
+            a, b = map(int, numbers)
+            result = execute_tool('calculator', {'a':a, 'b':b})
+        else:
+            print("Please enter two numbers")
+            return
 
-    elif "city" in user_prompt.lower():
-        #Parameter is hardcoded for now
-        # TODO - Extract hard coded parameter using Python regex or string function - no LLM yet
-        result = execute_tool('get_weather', {'city': 'Boston'})
+    elif "weather" in prompt:
+        us_cities = set(['boston', 'nyc', 'orlando', 'austin'])
+        words = re.findall("[a-zA-Z]+", prompt)
+        query_city = [word for word in words if word in us_cities]
+        result = execute_tool('get_weather', {'city': "".join(query_city)})
 
     else:
         result = execute_tool('unknown', {})
@@ -60,8 +67,9 @@ def agent(user_prompt):
 
 # # 5. Run the agent
 
-print(agent("Multiply 25 by 48"))
+prompt = "Multiply 19 by 64"
+print(agent(prompt))
 print("***************************")
-print(agent("Tell me the weather of Boston city"))
-print("***************************")
-print(agent("Hello, rule_based agent"))
+prompt = "Weather in Boston?"
+print(agent(prompt))
+
