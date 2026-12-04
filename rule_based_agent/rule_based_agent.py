@@ -1,12 +1,10 @@
 
 # 1. Define tools
 import re
-from types import SimpleNamespace
 
 def calculator(a, b):
     # this is simulated calculator for multiplication
     return a * b
-
 
 def get_weather(city):
     # this is a simulated weather tool for now
@@ -18,7 +16,7 @@ def get_weather(city):
     }
     return weather.get(city.lower(), "City not found.")
 
-# Register tools - registry pattern
+# Register tools 
 available_tools = {
     'calculator': calculator,
     'get_weather': get_weather
