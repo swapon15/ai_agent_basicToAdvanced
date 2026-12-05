@@ -30,7 +30,7 @@ This simple program defines a rule-based agent that receives a user prompt and d
 | **Memory** | Optional | Optional |
 
 ### Next steps:
-- **Refactor** the agent to use a more flexible structure for rules (e.g., a dictionary) instead of hardcoded if-elif-else statements.
-- **Introduct OpenAI API** 
+- **Refactor** the agent to use a more flexible structure for rules (e.g., a dictionary)
+- **Introducing OpenAI API** 
    - **to decide** which tool to use based on the user prompt
    - **to decide** the next action based on the tool output
