@@ -33,13 +33,26 @@ class Tool:
         
         return self.function(**params)
 
+    
     def get_definition(self):
+        properties = {
+            name: {"type": param_type}
+            for name, param_type in self.parameters.items()
+        }
+
         return {
+            "type": "function",
             "name": self.name,
             "description": self.description,
-            "parameters": self.parameters,
-            "required": self.required
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": self.required,
+                "additionalProperties": False
+            },
+            "strict": True
         }
+
 
 
 

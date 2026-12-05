@@ -2,7 +2,8 @@
 # 1. Define tools
 import re
 from Tools import tool_registry
-
+import json
+from openai import OpenAI
 
 # Tool execution (note tool register is separate from tool execution)
 def execute_tool(tool_name, params):
@@ -19,36 +20,33 @@ def agent(user_prompt):
     prompt = user_prompt.lower()
 
     # Decide which tool to use
-    if "multiply" in prompt:
-        numbers = [int(txt) for txt in re.findall("-?\d+", user_prompt)]
-        if len(numbers) == 2:
-            a, b = map(int, numbers)
-            result = execute_tool('calculator', {"a": 19, "b": 10})
-        else:
-            print("Please enter two numbers")
-            return
+    available_tools = [
+        tool.get_definition()
+        for tool in tool_registry.values()
+    ]
+    # Initialize the client
+    client = OpenAI()
 
-    elif "weather" in prompt:
-        us_cities = set(['boston', 'nyc', 'orlando', 'austin'])
-        words = re.findall("[a-zA-Z]+", prompt)
-        query_city = [word for word in words if word in us_cities]
-        result = execute_tool('get_weather', {'city': "".join(query_city)})
+    # Send a request
+    response = client.responses.create(
+        model="gpt-5.5",
+        input=user_prompt,
+        tools=available_tools,
+        tool_choice="auto"
+    )
+    tool_call = response.output[0]
+    params = json.loads(tool_call.arguments)
+    result = execute_tool(tool_call.name, params)
 
-    else:
-        result = execute_tool('unknown', {})
-
-    # 3. Observe the result
-    print("Tool result:", result)
-
-    # 4. Return final answer
-    return f"Agent answer: {result}"
+    print (f"Tool result:", result)
+    return (f"Agent answer: {result}")
 
 
 # # 5. Run the agent
 
-prompt = "Multiply 19 by 64"
-print(agent(prompt))
-print("***************************")
 prompt = "Weather in Boston?"
+print(agent(prompt))
+
+prompt = "What is 45 multiply 56?"
 print(agent(prompt))
 
