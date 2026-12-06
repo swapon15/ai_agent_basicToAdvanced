@@ -1,7 +1,7 @@
 
 # 1. Define tools
 import re
-from Tools import tool_registry
+from tool_registry import tool_registry
 import json
 from openai import OpenAI
 
