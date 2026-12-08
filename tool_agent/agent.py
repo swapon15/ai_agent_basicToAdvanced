@@ -34,19 +34,37 @@ def agent(user_prompt):
         tools=available_tools,
         tool_choice="auto"
     )
-    tool_call = response.output[0]
+
+    tool_call = next(
+        (item for item in response.output
+        if item.type == "function_call"),
+        None
+    )
+
+    if tool_call is None:
+        return response.output_text
+    
     params = json.loads(tool_call.arguments)
     result = execute_tool(tool_call.name, params)
 
-    print (f"Tool result:", result)
-    return (f"Agent answer: {result}")
+    print("Tool name:", tool_call.name)
+    print("Tool call ID:", tool_call.call_id)
+    print("Arguments:", tool_call.arguments)
+    print("Tool result:", result)
 
+    call_id = tool_call.call_id
+    result_back = {
+        "type" : "function_call_output",
+        "call_id": call_id,
+        "output": str(result)
+    }
 
-# # 5. Run the agent
+    final_response = client.responses.create(
+        model="gpt-5.5",
+        previous_response_id=response.id,
+        input=[result_back],
+        tools=available_tools
+    )
 
-prompt = "Weather in Boston?"
-print(agent(prompt))
-
-prompt = "What is 45 multiply 56?"
-print(agent(prompt))
+    return (final_response.output_text)
 
