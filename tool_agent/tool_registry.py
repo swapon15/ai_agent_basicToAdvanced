@@ -15,8 +15,8 @@ def get_weather(city):
 
 # Registering each of the tool
 
-tool_registry = {}
-tool_registry["calculator"] = Tool(
+synthectic_tool_registry = {}
+synthectic_tool_registry["calculator"] = Tool(
     name="calculator",
     description="Multiply two numbers",
     function=calculator,
@@ -27,7 +27,7 @@ tool_registry["calculator"] = Tool(
     required=["a", "b"]
 )
 
-tool_registry["get_weather"] = Tool(
+synthectic_tool_registry["get_weather"] = Tool(
     name="get_weather",
         description="Weather of a city",
         function=get_weather,
