@@ -21,19 +21,15 @@ Final answer guidelines:
 - Avoid repeating information.
 """
 
+MAX_ITER = 5
 
 def agent(user_prompt):
 
-    intent_type = classify_intent(user_prompt).get("intent_type")
-    if intent_type == UNRELATED:
+    intent_type = classify_intent(user_prompt).get("intent")
+    if intent_type != CI_RELATED:
         return (
             "I'm a CI troubleshooting assistant. "
             "I can only help with CI-related questions."
-        )
-    if intent_type == AMBIGUOUS:
-        return (
-            "Could you clarify your CI-related request? "
-            "For example, provide a build number or describe the failure."
         )
 
     available_tools = [
@@ -42,13 +38,12 @@ def agent(user_prompt):
     ]
     client = OpenAI()
     response = client.responses.create(
-        model="gpt-5",
+        model="gpt-6.2-sol",
         input=user_prompt,
         instructions=instructions,
         tools=available_tools,
         tool_choice="auto"
     )
-    MAX_ITER = 5
     iteration = 0
     while iteration < MAX_ITER:
         iteration += 1
@@ -57,6 +52,7 @@ def agent(user_prompt):
             for item in response.output
             if item.type == "function_call"
         ]
+        print("****************************************")
         print("Iteration count: ", iteration)
         print("Number of tools: ", len(tool_calls))
         if not tool_calls:
@@ -66,20 +62,31 @@ def agent(user_prompt):
         for tool_call in tool_calls:
             tool_name = tool_call.name
             print(f"Tool name: ", tool_name)
-            arguments = json.loads(tool_call.arguments)
-            tool_object = ci_tool_registry.get(tool_name)
-            if tool_object is None:
-                result = f"No tool found {tool_name}"
-            else:
-                result = tool_object.execute(arguments)
+            
+            # Handling error execution if one tool executions raises
+            # any error, it should be gracefully handled and sent
+            # the error result to LLM for the next tool selection decision
+            # or generating final response
+            try:
+                arguments = json.loads(tool_call.arguments)
+                tool_object = ci_tool_registry.get(tool_name)
+                if tool_object is None:
+                    result = f"No tool found {tool_name}"
+                else:
+                    result = tool_object.execute(arguments)
+            except Exception as ex:
+                error_msg = f"Tool execution failed {str(ex)}"
+                print(error_msg)
+                result = error_msg
             
             tool_outputs.append({
                 "type" : "function_call_output",
                 "call_id": tool_call.call_id,
                 "output" : str(result)
             })
+        print("****************************************")
         response = client.responses.create(
-            model="gpt-5",
+            model="gpt-6.2-sol",
             previous_response_id= response.id,
             instructions=instructions,
             input=tool_outputs,
