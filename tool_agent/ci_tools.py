@@ -3,16 +3,55 @@ from tools import Tool
 from mock_ci.build_service import (
     get_build_status,
     get_failure_logs,
-    inspect_commit,
-    inspect_commit_version_two
+    inspect_commit
 )
 
+import httpx
+
+def mock_handler(request: httpx.Request) -> httpx.Response:
+
+    if request.url.path == "/build":
+        build_id = request.url.params.get("build_id")
+
+        result = get_build_status(build_id)
+
+        if result is None:
+            return httpx.Response(
+                404,
+                json={"error": "Build not found"}
+            )
+
+        return httpx.Response(200, json=result)
+
+    return httpx.Response(
+        404,
+        json={"error": "Endpoint not found"}
+    )
+
+client = httpx.Client(
+    transport=httpx.MockTransport(mock_handler),
+    base_url= "https://mock-ci"
+)
+
+
 ci_tool_registry = {}
+
+def fetch_build_status(build_id, client):
+    response = client.get(
+        "/build",
+        params={"build_id": build_id}
+    )
+
+    response.raise_for_status()
+    return response.json()
 
 ci_tool_registry["get_build_status"] = Tool(
     name="get_build_status",
     description="Retrieve the status and metadata of a CI build using its build ID.",
-    function=get_build_status,
+    function= lambda build_id : fetch_build_status(
+        build_id=build_id,
+        client= client
+    ),
     parameters={
         "build_id": "string"
     },
@@ -39,12 +78,3 @@ ci_tool_registry["inspect_commit"] = Tool(
     required=["commit_id"]
 )
 
-ci_tool_registry["inspect_commit_version_two"] = Tool(
-    name="inspect_commit_version_two",
-    description="Inspect a source code commit to retrieve its author, message, changed files, and code changes.",
-    function=inspect_commit_version_two,
-    parameters={
-        "commit_id": "string"
-    },
-    required=["commit_id"]
-)

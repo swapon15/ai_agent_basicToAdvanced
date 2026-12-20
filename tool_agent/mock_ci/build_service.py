@@ -59,8 +59,9 @@ COMMITS = {
 }
 
 
-def get_build_status(build_id):
-    return BUILDS.get(str(build_id), {"error": "Build not found"})
+def get_build_status(build_id): 
+    return BUILDS.get(build_id)
+
 
 
 def get_failure_logs(build_id):
