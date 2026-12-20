@@ -70,11 +70,5 @@ def get_failure_logs(build_id):
 
 def inspect_commit(commit_id):
     return COMMITS.get(str(commit_id), {"error": "Commit not found"})
-
-# This api is intentionally raising an exection 
-# to demonstrate the need for error handling in tool
-# execution
-def inspect_commit_version_two(commit_id):
-    raise ValueError(f"This is an intentionally raised value error")
     
 
