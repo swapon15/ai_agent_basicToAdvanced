@@ -1,6 +1,3 @@
-
-# Simulated CI build data for our CI Failure Investigator.
-
 BUILDS = {
     "1042": {
         "build_id": "1042",
@@ -14,7 +11,7 @@ BUILDS = {
     }
 }
 
-FAILURE_LOGS = {
+LOGS = {
     "1042": """
 ============================= test session starts ==============================
 tests/integration/test_payment.py::test_payment_timeout FAILED
@@ -57,18 +54,4 @@ COMMITS = {
         """
     }
 }
-
-
-def get_build_status(build_id): 
-    return BUILDS.get(build_id)
-
-
-
-def get_failure_logs(build_id):
-    return FAILURE_LOGS.get(str(build_id), {"error": "Failure logs not found"})
-
-
-def inspect_commit(commit_id):
-    return COMMITS.get(str(commit_id), {"error": "Commit not found"})
-    
 
